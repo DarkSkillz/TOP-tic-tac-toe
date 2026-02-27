@@ -34,3 +34,8 @@ section {
     align-items: center;
     font-size: 5rem;
 }
+
+.empty {
+    font-size: 1px;
+    color: #ffffff00;
+}
