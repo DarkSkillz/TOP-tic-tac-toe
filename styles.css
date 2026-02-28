@@ -50,6 +50,7 @@ body {
     margin: 50px 0 50px 0;
     font-size: 2rem;
     padding: 10px 15px;
+    visibility: hidden;
 }
 
 .board {

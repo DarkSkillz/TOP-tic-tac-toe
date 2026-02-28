@@ -1,5 +1,5 @@
 const gameBoard = (() => {
-    const board = [
+    let board = [
         ["","",""],
         ["","",""],
         ["","",""]
@@ -16,10 +16,12 @@ const gameBoard = (() => {
     }
 
     const resetBoard = () => {
-        board =
+        board = [
         ["","",""],
         ["","",""],
         ["","",""]
+        ]
+
     }
 
     const checkWinCondition = () => {
@@ -58,6 +60,11 @@ const playerO = player("O")
 
 const gameLoop = (() => {
     let currentPlayer = playerX
+    let roundCounter = 1
+    const roundCounterElement = document.querySelector(".round-counter")
+    const playAgainBtn = document.querySelector(".play-again")
+    const playerPoints = document.querySelectorAll(".win-point")
+    const cells = document.querySelectorAll(".cell")
 
     const switchCurrentPlayer = () => {
         if (currentPlayer == playerX) {
@@ -76,9 +83,25 @@ const gameLoop = (() => {
         currentPlayer = playerX
     }
 
+    const displayProgress = () => {
+        roundCounter++
+        roundCounterElement.innerText = `Player ${getCurrentPlayer().mark} Wins!`
+        playAgainBtn.style.visibility = "visible"
+        playAgainBtn.addEventListener("click", (e)=>{
+            e.target.style.visibility = "hidden"
+            roundCounterElement.innerText = `Round ${roundCounter}`
+            resetCurrentPlayer()
+            gameBoard.resetBoard()
+            cells.forEach((e)=>{
+                e.innerText = ""
+                e.classList.add("empty")
+            })
+        })
+    }
+
     const displayBoard = () => {
         const board = gameBoard.getBoard()
-        document.querySelectorAll(".available").forEach((cell)=>{
+        cells.forEach((cell)=>{
             cell.addEventListener("click",(e)=>{
                 if (e.target.innerText === "") {
                     const id = e.target.id
@@ -97,6 +120,7 @@ const gameLoop = (() => {
                                 e.innerText = "."
                             })
                             console.log("win");
+                            displayProgress()
                             break;
                         // Draw
                         case false:
