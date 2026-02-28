@@ -46,11 +46,16 @@ body {
     font-size: 5rem;
 }
 
-.play-again {
+button {
     margin: 50px 0 50px 0;
     font-size: 2rem;
     padding: 10px 15px;
     visibility: hidden;
+}
+
+.new-game {
+    display: none;
+    visibility: visible;
 }
 
 .board {
@@ -73,9 +78,4 @@ body {
     justify-content: center;
     align-items: center;
     font-size: 5rem;
-}
-
-.empty {
-    font-size: 1px;
-    color: #ffffff00;
 }

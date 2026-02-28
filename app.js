@@ -21,7 +21,6 @@ const gameBoard = (() => {
         ["","",""],
         ["","",""]
         ]
-
     }
 
     const checkWinCondition = () => {
@@ -61,9 +60,15 @@ const playerO = player("O")
 const gameLoop = (() => {
     let currentPlayer = playerX
     let roundCounter = 1
+    let nextPlayerXPoint = 0
+    let nextPlayerOPoint = 0
+    const GREEN = "#07910eff"
+    const TRANSPARENT = "#07910e00"
     const roundCounterElement = document.querySelector(".round-counter")
     const playAgainBtn = document.querySelector(".play-again")
-    const playerPoints = document.querySelectorAll(".win-point")
+    const newGameBtn = document.querySelector(".new-game")
+    const playerXPoints = document.querySelectorAll(".x-point")
+    const playerOPoints = document.querySelectorAll(".o-point")
     const cells = document.querySelectorAll(".cell")
 
     const switchCurrentPlayer = () => {
@@ -75,59 +80,102 @@ const gameLoop = (() => {
         }
     }
 
-    const getCurrentPlayer = () => {
-        return currentPlayer
-    }
-
-    const resetCurrentPlayer = () => {
+    const resetBoardDisplay = () => {
         currentPlayer = playerX
-    }
-
-    const displayProgress = () => {
-        roundCounter++
-        roundCounterElement.innerText = `Player ${getCurrentPlayer().mark} Wins!`
-        playAgainBtn.style.visibility = "visible"
-        playAgainBtn.addEventListener("click", (e)=>{
-            e.target.style.visibility = "hidden"
-            roundCounterElement.innerText = `Round ${roundCounter}`
-            resetCurrentPlayer()
-            gameBoard.resetBoard()
-            cells.forEach((e)=>{
-                e.innerText = ""
-                e.classList.add("empty")
-            })
+        cells.forEach((e)=>{
+            e.innerText = ""
+            e.classList.add("empty")
         })
     }
 
-    const displayBoard = () => {
-        const board = gameBoard.getBoard()
+    const progressPoints = (result) => {
+        switch (result) {
+            case "win":
+                if (currentPlayer == playerX) {
+                    playerXPoints[nextPlayerXPoint].style.backgroundColor = GREEN
+                    nextPlayerXPoint++
+                }
+                else {
+                    playerOPoints[nextPlayerOPoint].style.backgroundColor = GREEN
+                    nextPlayerOPoint++
+                }
+                // New game
+                if (nextPlayerXPoint === 3 || nextPlayerOPoint === 3) {
+                    roundCounter = 1
+                    nextPlayerXPoint = 0
+                    nextPlayerOPoint = 0
+                    roundCounterElement.innerText = `Player ${currentPlayer.mark} Wins!`
+                    playAgainBtn.style.display = "none"
+                    newGameBtn.style.display = "block"
+                    newGameBtn.addEventListener("click",(e)=>{
+                        resetBoardDisplay()
+                        gameBoard.resetBoard()
+                        e.target.style.display = "none"
+                        playAgainBtn.style.display = "block"
+                        roundCounterElement.innerText = `Round ${roundCounter}`
+                        playerXPoints.forEach((e)=>{
+                            e.style.backgroundColor = TRANSPARENT
+                        })
+                        playerOPoints.forEach((e)=>{
+                            e.style.backgroundColor = TRANSPARENT
+                        })
+                    })
+                }
+                // Continue existing game
+                else {
+                    roundCounter++
+                    roundCounterElement.innerText = `Player ${currentPlayer.mark} Wins!`
+                    playAgainBtn.style.visibility = "visible"
+                    playAgainBtn.addEventListener("click", (e)=>{
+                        e.target.style.visibility = "hidden"
+                        roundCounterElement.innerText = `Round ${roundCounter}`
+                        gameBoard.resetBoard()
+                        resetBoardDisplay()
+                    })
+                }
+                break
+                case "draw":
+                    roundCounter++
+                    roundCounterElement.innerText = "It's a Draw"
+                    playAgainBtn.style.visibility = "visible"
+                    playAgainBtn.addEventListener("click", (e)=>{
+                        e.target.style.visibility = "hidden"
+                        roundCounterElement.innerText = `Round ${roundCounter}`
+                        gameBoard.resetBoard()
+                        resetBoardDisplay()
+                    })
+                    break
+        }
+    }
+
+    const progressBoard = () => {
         cells.forEach((cell)=>{
             cell.addEventListener("click",(e)=>{
-                if (e.target.innerText === "") {
+                const board = gameBoard.getBoard()
+                if (e.target.className.includes("empty")) {
                     const id = e.target.id
-                    gameBoard.placeOnBoard(getCurrentPlayer().mark,[id.slice(0,1),id.slice(1)])
-                    e.target.innerText = getCurrentPlayer().mark
+                    gameBoard.placeOnBoard(currentPlayer.mark,[id.slice(0,1),id.slice(1)])
+                    e.target.innerText = currentPlayer.mark
                     e.target.classList.toggle("empty")
                     let currentWinCondition = gameBoard.checkWinCondition()
                     // draw check
                     if (currentWinCondition == undefined && !(board[0].concat(board[1],board[2]).includes(""))) {
                         currentWinCondition = false
-                    }            
+                        
+                    }
                     switch (currentWinCondition) {
                         // Win
                         case true:
-                            document.querySelectorAll(".empty").forEach((e)=>{
-                                e.innerText = "."
+                            cells.forEach((e)=>{
+                                e.classList.remove("empty")
                             })
-                            console.log("win");
-                            displayProgress()
+                            progressPoints("win")
                             break;
-                        // Draw
-                        case false:
-                            console.log("draw");
+                            // Draw
+                            case false:
+                                progressPoints("draw")
                             break
                         default:
-                            console.log("nothing");      
                             switchCurrentPlayer()
                             break;
                     }
@@ -136,7 +184,7 @@ const gameLoop = (() => {
         })
     }
 
-    return {displayBoard}
+    return {progressBoard}
 })();
 
-gameLoop.displayBoard()
+gameLoop.progressBoard()
